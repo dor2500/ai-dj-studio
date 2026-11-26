@@ -38,6 +38,7 @@ hiddenimports = [
     "sklearn.utils._typedefs",
     "qrcode",
     "PIL",
+    "yt_dlp",
 ]
 
 a = Analysis(

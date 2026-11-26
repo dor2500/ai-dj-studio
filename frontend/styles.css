@@ -340,6 +340,28 @@ html, body {
   margin-top: 4px;
 }
 
+.yt-import-bar {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.yt-import-bar input {
+  flex: 1;
+  min-width: 0;
+  background: rgba(8, 10, 14, 0.78);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  padding: 8px 12px;
+  font-size: 0.82rem;
+}
+
+.yt-import-bar input:focus {
+  outline: none;
+  border-color: var(--purple);
+}
+
 .inline-loader {
   display: flex;
   align-items: center;

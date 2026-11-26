@@ -17,6 +17,8 @@
     trackCounter: document.getElementById("track-counter"),
     dropzone: document.getElementById("dropzone"),
     fileInput: document.getElementById("file-input"),
+    ytUrlInput: document.getElementById("yt-url-input"),
+    btnYtImport: document.getElementById("btn-yt-import"),
     uploadLoader: document.getElementById("upload-loader"),
     uploadLoaderText: document.getElementById("upload-loader-text"),
     trackList: document.getElementById("track-list"),
@@ -238,6 +240,46 @@
     }
   }
 
+  async function importYouTube() {
+    const url = (el.ytUrlInput.value || "").trim();
+    if (!url) return;
+    if (state.tracks.length >= 10) {
+      appendLog("Maximum 10 tracks allowed in the crate.", "error");
+      return;
+    }
+
+    el.btnYtImport.disabled = true;
+    el.uploadLoader.classList.remove("hidden");
+    el.uploadLoaderText.textContent = "Downloading YouTube audio & analyzing BPM/Key...";
+
+    try {
+      const res = await fetch("/api/import-youtube", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || "YouTube import failed");
+
+      data.tracks.forEach((t) => {
+        state.tracks.push(t);
+        state.selectedTrackIds.add(t.track_id);
+        appendLog(`Imported from YouTube: ${t.filename} (${t.bpm} BPM | ${t.camelot})`);
+      });
+      if (state.tracks.length >= 2 && state.selectedStyle === "club_house") {
+        state.selectedStyle = "festival_mashup";
+        renderPresets();
+      }
+      el.ytUrlInput.value = "";
+      renderTracks();
+    } catch (err) {
+      appendLog(`YouTube import error: ${err.message}`, "error");
+    } finally {
+      el.btnYtImport.disabled = false;
+      el.uploadLoader.classList.add("hidden");
+    }
+  }
+
   async function startRemix() {
     const trackIds = Array.from(state.selectedTrackIds);
     if (!trackIds.length) return;
@@ -434,6 +476,10 @@
   });
 
   el.btnGenerate.addEventListener("click", startRemix);
+  el.btnYtImport.addEventListener("click", importYouTube);
+  el.ytUrlInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") importYouTube();
+  });
   el.btnPlay.addEventListener("click", () => state.wavesurfer && state.wavesurfer.playPause());
   el.btnStop.addEventListener("click", () => state.wavesurfer && state.wavesurfer.stop());
   el.btnAbRemix.addEventListener("click", () => switchAB("remix"));

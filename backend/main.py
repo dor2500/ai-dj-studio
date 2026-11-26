@@ -115,6 +115,10 @@ class RemixRequest(BaseModel):
     use_demucs: bool = True
 
 
+class YouTubeImportRequest(BaseModel):
+    url: str
+
+
 class UpdateApplyRequest(BaseModel):
     download_url: str
     asset_name: str = "AI-DJ-Studio-Setup.exe"
@@ -189,6 +193,59 @@ async def upload_tracks(files: List[UploadFile] = File(...)) -> Dict[str, Any]:
         analyzed.append(data)
 
     return {"tracks": analyzed, "count": len(analyzed)}
+
+
+def _download_youtube_audio(url: str, track_id: str) -> Path:
+    """Download audio from a YouTube URL locally using yt-dlp + ffmpeg."""
+    import yt_dlp
+
+    ffmpeg_bin = configure_ffmpeg()
+    ydl_opts: Dict[str, Any] = {
+        "format": "bestaudio/best",
+        "outtmpl": str(UPLOAD_DIR / f"{track_id}_%(title).60s.%(ext)s"),
+        "noplaylist": True,
+        "quiet": True,
+        "no_warnings": True,
+        "postprocessors": [
+            {
+                "key": "FFmpegExtractAudio",
+                "preferredcodec": "wav",
+            }
+        ],
+    }
+    if ffmpeg_bin:
+        ydl_opts["ffmpeg_location"] = str(Path(ffmpeg_bin).parent)
+
+    with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+        ydl.download([url])
+
+    matches = list(UPLOAD_DIR.glob(f"{track_id}_*.wav"))
+    if not matches:
+        matches = list(UPLOAD_DIR.glob(f"{track_id}_*"))
+    if not matches:
+        raise RuntimeError("yt-dlp did not produce an audio file.")
+    return matches[0]
+
+
+@app.post("/api/import-youtube")
+async def import_youtube_track(req: YouTubeImportRequest) -> Dict[str, Any]:
+    url = req.url.strip()
+    if not (url.startswith("http://") or url.startswith("https://")):
+        raise HTTPException(status_code=400, detail="Please enter a valid YouTube URL.")
+    if len(TRACK_STORE) >= MAX_TRACKS:
+        raise HTTPException(status_code=400, detail=f"Maximum {MAX_TRACKS} tracks allowed in the crate.")
+
+    track_id = uuid.uuid4().hex[:10]
+    try:
+        dest_path = await asyncio.to_thread(_download_youtube_audio, url, track_id)
+        analysis = await asyncio.to_thread(analyze_track, str(dest_path), track_id)
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=f"YouTube import failed: {exc}")
+
+    TRACK_STORE[track_id] = analysis
+    data = analysis.to_dict()
+    data["audio_url"] = f"/api/tracks/{track_id}/audio"
+    return {"tracks": [data], "count": 1}
 
 
 @app.get("/api/tracks")
