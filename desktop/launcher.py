@@ -30,7 +30,11 @@ from main import SERVER_PORT, app  # noqa: E402
 
 
 def run_server() -> None:
-    uvicorn.run(app, host="0.0.0.0", port=SERVER_PORT, log_level="warning")
+    if sys.stdout is None:
+        sys.stdout = open(os.devnull, "w", encoding="utf-8")
+    if sys.stderr is None:
+        sys.stderr = open(os.devnull, "w", encoding="utf-8")
+    uvicorn.run(app, host="0.0.0.0", port=SERVER_PORT, log_level="warning", log_config=None)
 
 
 def wait_for_server(url: str, timeout: float = 15.0) -> bool:
