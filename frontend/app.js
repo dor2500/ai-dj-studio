@@ -1,5 +1,6 @@
 (() => {
   const state = {
+    mode: "browser", // "backend" | "browser"
     tracks: [],
     selectedTrackIds: new Set(),
     presets: [],
@@ -108,8 +109,13 @@
 
   async function loadStudioInfo() {
     try {
-      const res = await fetch("/api/info");
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 2500);
+      const res = await fetch("/api/info", { signal: ctrl.signal });
+      clearTimeout(timer);
+      if (!res.ok) throw new Error("No backend");
       const data = await res.json();
+      state.mode = "backend";
       el.versionBadge.textContent = `v${data.version}`;
       el.qrImg.src = data.qr_data_uri;
       el.lanUrlInput.value = data.lan_url;
@@ -120,9 +126,21 @@
 
       state.presets = data.presets || [];
       renderPresets();
-    } catch (err) {
-      el.engineStatusText.textContent = "Backend Offline";
-      appendLog(`Failed to load studio info: ${err.message}`, "error");
+    } catch {
+      // Standalone GitHub Pages / Browser DSP Mode (works anywhere with zero backend)
+      state.mode = "browser";
+      el.versionBadge.textContent = "Web DSP";
+      el.engineStatusText.textContent = "Browser DSP Ready (Works Anywhere)";
+      el.toggleDemucs.checked = false;
+      el.toggleDemucs.disabled = true;
+      el.ytUrlInput.placeholder = "YouTube import requires local desktop app (drag & drop audio files above)";
+      el.ytUrlInput.disabled = true;
+      el.btnYtImport.disabled = true;
+      el.btnLanQr.classList.add("hidden");
+
+      state.presets = window.WebDJEngine ? window.WebDJEngine.PRESETS : [];
+      renderPresets();
+      appendLog("Running in 100% client-side Browser DSP mode (ready anywhere).", "success");
     }
   }
 
@@ -192,7 +210,9 @@
 
       const removeBtn = card.querySelector(".track-remove");
       removeBtn.addEventListener("click", async () => {
-        await fetch(`/api/tracks/${t.track_id}`, { method: "DELETE" });
+        if (state.mode === "backend") {
+          await fetch(`/api/tracks/${t.track_id}`, { method: "DELETE" });
+        }
         state.tracks = state.tracks.filter((x) => x.track_id !== t.track_id);
         state.selectedTrackIds.delete(t.track_id);
         renderTracks();
@@ -210,18 +230,25 @@
       return;
     }
 
-    const formData = new FormData();
-    files.forEach((f) => formData.append("files", f));
-
     el.uploadLoader.classList.remove("hidden");
     el.uploadLoaderText.textContent = `Analyzing ${files.length} track(s) (BPM, Camelot Key & Beatgrid)...`;
 
     try {
-      const res = await fetch("/api/upload", { method: "POST", body: formData });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.detail || "Upload failed");
+      let analyzedTracks = [];
+      if (state.mode === "browser") {
+        for (const f of files) {
+          analyzedTracks.push(await window.WebDJEngine.analyzeFile(f));
+        }
+      } else {
+        const formData = new FormData();
+        files.forEach((f) => formData.append("files", f));
+        const res = await fetch("/api/upload", { method: "POST", body: formData });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Upload failed");
+        analyzedTracks = data.tracks;
+      }
 
-      data.tracks.forEach((t) => {
+      analyzedTracks.forEach((t) => {
         state.tracks.push(t);
         state.selectedTrackIds.add(t.track_id);
         appendLog(`Analyzed ${t.filename}: ${t.bpm} BPM | Key ${t.camelot} (${t.key_name})`);
@@ -289,6 +316,23 @@
     el.progressPct.textContent = "3%";
     el.consoleLog.innerHTML = "";
     appendLog(`Starting ${state.selectedStyle} job with ${trackIds.length} track(s)...`);
+
+    if (state.mode === "browser") {
+      try {
+        const selectedTracks = state.tracks.filter((t) => state.selectedTrackIds.has(t.track_id));
+        const res = await window.WebDJEngine.renderRemix(selectedTracks, state.selectedStyle, (stage, pct, msg) => {
+          el.progressFill.style.width = `${pct}%`;
+          el.progressPct.textContent = `${pct}%`;
+          appendLog(msg, stage === "complete" ? "success" : "");
+        });
+        onRemixCompleted(res);
+      } catch (err) {
+        appendLog(`Browser DSP error: ${err.message}`, "error");
+      } finally {
+        el.btnGenerate.disabled = false;
+      }
+      return;
+    }
 
     try {
       const res = await fetch("/api/remix", {
@@ -373,9 +417,15 @@
     el.btnAbOrig.classList.remove("active");
 
     el.dlWav.href = result.wav_url;
+    el.dlWav.download = result.wav_file || "ai_dj_remix.wav";
     el.dlWav.classList.remove("disabled");
-    el.dlMp3.href = result.mp3_url;
-    el.dlMp3.classList.remove("disabled");
+    if (result.mp3_url) {
+      el.dlMp3.href = result.mp3_url;
+      el.dlMp3.classList.remove("disabled");
+    } else {
+      el.dlMp3.removeAttribute("href");
+      el.dlMp3.classList.add("disabled");
+    }
 
     el.playerMeta.textContent = `${result.style.name} • ${Math.round(result.target_bpm)} BPM • ${formatTime(result.duration_sec)} • Engine: ${result.separation_engine}`;
 

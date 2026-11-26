@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AI DJ Studio — Local Neural Remix & Mashup Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="https://unpkg.com/wavesurfer.js@7/dist/wavesurfer.min.js"></script>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="bg-glow bg-glow-cyan"></div>
+  <div class="bg-glow bg-glow-purple"></div>
+
+  <header class="studio-header">
+    <div class="brand">
+      <div class="brand-orb">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="9" />
+          <circle cx="12" cy="12" r="3" />
+          <path d="M12 3v3M12 18v3M3 12h3M18 12h3" />
+        </svg>
+      </div>
+      <div>
+        <h1>AI DJ Studio</h1>
+        <span class="subtitle">100% Local DSP &amp; Stem Mashup Engine</span>
+      </div>
+      <span id="version-badge" class="badge badge-mono">v1.0.0</span>
+    </div>
+
+    <div class="header-actions">
+      <div id="engine-pill" class="status-pill">
+        <span class="dot"></span>
+        <span id="engine-status-text">Initializing Engine...</span>
+      </div>
+      <button id="btn-lan-qr" class="btn btn-glass" title="Open on Phone over Wi-Fi">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" />
+          <rect x="3" y="14" width="7" height="7" /><path d="M14 14h3v3h-3zM19 19h2v2h-2zM14 20h3M20 14v3" />
+        </svg>
+        <span>Mobile QR</span>
+      </button>
+      <button id="btn-check-update" class="btn btn-outline-cyan">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+          <path d="M3 3v5h5" /><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+          <path d="M16 16h5v5" />
+        </svg>
+        <span>Check for Updates</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="studio-layout">
+    <!-- Left Column: Track Upload & Analyzed Decks -->
+    <section class="panel glass-card">
+      <div class="panel-header">
+        <div>
+          <h2>1. Track Crate</h2>
+          <p class="panel-desc">Upload 1 to 10 audio files (MP3, WAV, FLAC, OGG) for local BPM, Camelot key &amp; energy analysis.</p>
+        </div>
+        <span id="track-counter" class="badge badge-purple">0 / 10 Tracks</span>
+      </div>
+
+      <div id="dropzone" class="dropzone" tabindex="0">
+        <input id="file-input" type="file" accept=".mp3,.wav,.flac,.ogg" multiple hidden />
+        <div class="dropzone-icon">
+          <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="17 8 12 3 7 8" />
+            <line x1="12" y1="3" x2="12" y2="15" />
+          </svg>
+        </div>
+        <p class="dropzone-title">Drop audio tracks here or <span class="link-cyan">browse files</span></p>
+        <p class="dropzone-hint">100% offline processing — audio never leaves your machine</p>
+      </div>
+
+      <div class="yt-import-bar">
+        <input id="yt-url-input" type="url" placeholder="Paste YouTube URL (e.g. https://www.youtube.com/watch?v=...)" />
+        <button id="btn-yt-import" type="button" class="btn btn-outline-purple btn-sm">Import YouTube</button>
+      </div>
+
+      <div id="upload-loader" class="inline-loader hidden">
+        <span class="spinner"></span>
+        <span id="upload-loader-text">Analyzing BPM, Camelot Key &amp; Beatgrid...</span>
+      </div>
+
+      <div id="track-list" class="track-list">
+        <div class="empty-state">
+          No tracks loaded yet. Drop 1 track for a solo remix or 2+ tracks for a Camelot-matched mashup.
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: DJ Style Presets, Progress Console & Waveform Player -->
+    <div class="right-stack">
+      <section class="panel glass-card">
+        <div class="panel-header">
+          <div>
+            <h2>2. DJ Style &amp; Stem Engine</h2>
+            <p class="panel-desc">Select a transformation preset. Multiple tracks auto-sync tempo &amp; Camelot key.</p>
+          </div>
+          <label class="toggle-chip" title="Use Demucs neural network when installed, or fast DSP spectral separation">
+            <input id="toggle-demucs" type="checkbox" checked />
+            <span>AI Stems (Demucs)</span>
+          </label>
+        </div>
+
+        <div id="preset-grid" class="preset-grid"></div>
+
+        <div class="action-bar">
+          <button id="btn-generate" class="btn btn-primary-neon" disabled>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2">
+              <polygon points="5 3 19 12 5 21 5 3" />
+            </svg>
+            <span>Generate AI Remix</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Real-Time Progress Console -->
+      <section id="console-panel" class="panel glass-card">
+        <div class="panel-header compact">
+          <h2>3. Live DSP Console</h2>
+          <span id="progress-pct" class="badge badge-mono">IDLE</span>
+        </div>
+        <div class="progress-track">
+          <div id="progress-fill" class="progress-fill" style="width: 0%"></div>
+        </div>
+        <div id="console-log" class="console-log">
+          <div class="log-line muted">Waiting for tracks and style selection...</div>
+        </div>
+      </section>
+
+      <!-- Interactive WaveSurfer Player & A/B Comparison -->
+      <section id="player-panel" class="panel glass-card player-disabled">
+        <div class="panel-header compact">
+          <div>
+            <h2>4. Master Deck &amp; A/B Compare</h2>
+            <p id="player-meta" class="panel-desc">Generate a remix to unlock waveform playback &amp; WAV/MP3 export.</p>
+          </div>
+          <div class="ab-switch" role="group" aria-label="A/B Comparison">
+            <button id="btn-ab-remix" class="ab-btn active" disabled>B: AI Remix</button>
+            <button id="btn-ab-orig" class="ab-btn" disabled>A: Original</button>
+          </div>
+        </div>
+
+        <div id="waveform" class="waveform-box"></div>
+
+        <div class="player-controls">
+          <div class="transport-btns">
+            <button id="btn-play" class="btn btn-circle" disabled aria-label="Play or Pause">
+              <svg id="icon-play" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                <polygon points="6 4 20 12 6 20 6 4" />
+              </svg>
+              <svg id="icon-pause" class="hidden" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                <rect x="6" y="4" width="4" height="16" /><rect x="14" y="4" width="4" height="16" />
+              </svg>
+            </button>
+            <button id="btn-stop" class="btn btn-glass btn-sm" disabled>Stop</button>
+            <span id="time-display" class="timecode">00:00 / 00:00</span>
+          </div>
+
+          <div class="download-btns">
+            <a id="dl-wav" class="btn btn-outline-cyan btn-sm disabled" download>Download WAV</a>
+            <a id="dl-mp3" class="btn btn-outline-purple btn-sm disabled" download>Download MP3 (320k)</a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Mobile LAN QR Modal -->
+  <div id="modal-qr" class="modal-backdrop hidden">
+    <div class="modal-card glass-card">
+      <div class="modal-header">
+        <h3>Open Studio on Mobile (Local Wi-Fi)</h3>
+        <button class="modal-close" data-close="modal-qr">&times;</button>
+      </div>
+      <div class="modal-body qr-body">
+        <img id="qr-img" src="" alt="LAN QR Code" class="qr-image" />
+        <p class="panel-desc">Scan with your phone camera on the same Wi-Fi network to control AI DJ Studio remotely.</p>
+        <div class="copy-row">
+          <input id="lan-url-input" type="text" readonly value="http://127.0.0.1:8765" />
+          <button id="btn-copy-lan" class="btn btn-outline-cyan btn-sm">Copy</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Auto-Update Modal -->
+  <div id="modal-update" class="modal-backdrop hidden">
+    <div class="modal-card glass-card">
+      <div class="modal-header">
+        <h3>System Update</h3>
+        <button class="modal-close" data-close="modal-update">&times;</button>
+      </div>
+      <div id="update-body" class="modal-body">
+        <p class="panel-desc">Checking GitHub Releases...</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="./web_dsp.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

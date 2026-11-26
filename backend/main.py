@@ -132,6 +132,17 @@ async def serve_index() -> FileResponse:
     return FileResponse(str(index_path))
 
 
+@app.get("/{asset_name}.css")
+@app.get("/{asset_name}.js")
+async def serve_root_asset(asset_name: str, request_path: str = "") -> FileResponse:
+    for ext in (".css", ".js"):
+        cand = FRONTEND_DIR / f"{asset_name}{ext}"
+        if cand.exists():
+            media = "text/css" if ext == ".css" else "application/javascript"
+            return FileResponse(str(cand), media_type=media)
+    raise HTTPException(status_code=404, detail="Asset not found")
+
+
 @app.get("/api/health")
 async def health_check() -> Dict[str, Any]:
     return {"status": "ok", "version": load_version_info().get("version", "1.0.0")}
