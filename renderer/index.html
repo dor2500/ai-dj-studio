@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' data: blob:; media-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<title>AI DJ Studio</title>
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header id="top">
+    <div class="logo" dir="ltr"><span class="logo-disc"></span>AI DJ<b>STUDIO</b><span class="ai-badge">AI</span><span class="logo-sub" data-i18n="appSub"></span></div>
+    <div class="top-mid">
+      <div class="clock" id="clock">00:00</div>
+      <div class="master-vu" dir="ltr"><div class="vu-h" id="vuML"><i></i></div><div class="vu-h" id="vuMR"><i></i></div></div>
+    </div>
+    <div class="top-right">
+      <a id="updateBanner" class="update hidden" href="#"></a>
+      <button class="tbtn" id="btnRec" data-i18n="rec" data-i18n-title="recTitle"></button>
+      <button class="tbtn" id="btnExport" data-i18n="export" data-i18n-title="exportTitle"></button>
+      <button class="tbtn" id="btnLang" data-i18n="lang" data-i18n-title="langTitle"></button>
+      <button class="tbtn" id="btnHelp">?</button>
+    </div>
+  </header>
+
+  <section id="rhythm" dir="ltr"><canvas id="rhythmCanvas"></canvas></section>
+
+  <main id="decks" dir="ltr">
+    <!-- DECK A -->
+    <div class="deck" id="deckA" data-deck="A">
+      <div class="deck-head">
+        <div class="deck-letter">A</div>
+        <div class="deck-title" dir="auto"><div class="t-title" dir="auto" data-i18n="loadTrack"></div><div class="t-artist" dir="auto" data-i18n="dropHint"></div></div>
+        <div class="deck-stats"><div class="bpm"><span class="bpm-v">---.-</span><small>BPM</small></div><div class="keyb">--</div></div>
+      </div>
+      <canvas class="overview"></canvas>
+      <div class="deck-body">
+        <div class="pitch-col">
+          <div class="pitch-val">0.0%</div>
+          <div class="vslider pitch" data-role="pitch"><div class="track"></div><div class="handle"></div><div class="zero"></div></div>
+          <button class="mini range">±8</button>
+        </div>
+        <div class="jog-wrap">
+          <canvas class="jog"></canvas>
+          <div class="times"><span class="t-el">00:00.0</span><span class="t-rem">-00:00.0</span></div>
+        </div>
+        <div class="pads" dir="auto">
+          <div class="pad-label" data-i18n="hotcues"></div>
+          <div class="hotcues" dir="ltr"><button>1</button><button>2</button><button>3</button><button>4</button></div>
+          <div class="pad-label" data-i18n="loopBeats"></div>
+          <div class="loops" dir="ltr"><button data-b="1">1</button><button data-b="2">2</button><button data-b="4">4</button><button data-b="8">8</button><button data-b="16">16</button><button data-b="0" class="exit" data-i18n="exit"></button></div>
+          <div class="pad-label" data-i18n="beatJump"></div>
+          <div class="jumps" dir="ltr"><button data-j="-4" data-i18n="barBack"></button><button data-j="4" data-i18n="barFwd"></button></div>
+        </div>
+      </div>
+      <div class="transport">
+        <button class="tp cue">CUE</button>
+        <button class="tp play">▶ ❚❚</button>
+        <button class="tp sync">SYNC</button>
+        <div class="analysis-state" dir="auto"></div>
+      </div>
+    </div>
+
+    <!-- MIXER -->
+    <div id="mixer">
+      <div class="mix-strips">
+        <div class="strip" data-ch="A">
+          <div class="knob" data-ctl="gain" data-min="0" data-max="2" data-def="1" data-i18n-label="gain"></div>
+          <div class="knob" data-ctl="eqHigh" data-min="0" data-max="1" data-def="0.5" data-i18n-label="high"></div>
+          <div class="knob" data-ctl="eqMid" data-min="0" data-max="1" data-def="0.5" data-i18n-label="mid"></div>
+          <div class="knob" data-ctl="eqLow" data-min="0" data-max="1" data-def="0.5" data-i18n-label="low"></div>
+          <div class="knob filt" data-ctl="filter" data-min="-1" data-max="1" data-def="0" data-i18n-label="filter"></div>
+          <div class="knob" data-ctl="echo" data-min="0" data-max="1" data-def="0" data-i18n-label="echo"></div>
+        </div>
+        <div class="center-col">
+          <div class="knob master" data-ctl="master" data-min="0" data-max="1.2" data-def="0.9" data-i18n-label="master"></div>
+          <button id="aiMix" class="ai-btn" data-i18n-title="aiMixTitle">
+            <span class="ai-ring"></span><span class="ai-txt" data-i18n="aiMix"></span>
+          </button>
+          <select id="aiMode" data-i18n-title="modeTitle" dir="auto">
+            <option value="best" data-i18n="modeBest"></option>
+            <option value="now" data-i18n="modeNow"></option>
+          </select>
+          <div id="aiStatus" class="ai-status" dir="auto" data-i18n="ready"></div>
+        </div>
+        <div class="strip" data-ch="B">
+          <div class="knob" data-ctl="gain" data-min="0" data-max="2" data-def="1" data-i18n-label="gain"></div>
+          <div class="knob" data-ctl="eqHigh" data-min="0" data-max="1" data-def="0.5" data-i18n-label="high"></div>
+          <div class="knob" data-ctl="eqMid" data-min="0" data-max="1" data-def="0.5" data-i18n-label="mid"></div>
+          <div class="knob" data-ctl="eqLow" data-min="0" data-max="1" data-def="0.5" data-i18n-label="low"></div>
+          <div class="knob filt" data-ctl="filter" data-min="-1" data-max="1" data-def="0" data-i18n-label="filter"></div>
+          <div class="knob" data-ctl="echo" data-min="0" data-max="1" data-def="0" data-i18n-label="echo"></div>
+        </div>
+      </div>
+      <div class="faders">
+        <div class="fader-wrap" data-ch="A"><div class="vu-v"><i></i></div><div class="vslider vol" data-ch="A"><div class="track"></div><div class="handle"></div></div></div>
+        <div class="xf-wrap">
+          <div class="hslider xfader" id="xfader"><div class="track"></div><div class="handle"></div></div>
+          <div class="xf-labels"><span>A</span><span data-i18n="crossfader"></span><span>B</span></div>
+        </div>
+        <div class="fader-wrap" data-ch="B"><div class="vslider vol" data-ch="B"><div class="track"></div><div class="handle"></div></div><div class="vu-v"><i></i></div></div>
+      </div>
+    </div>
+
+    <!-- DECK B -->
+    <div class="deck right" id="deckB" data-deck="B">
+      <div class="deck-head">
+        <div class="deck-letter">B</div>
+        <div class="deck-title" dir="auto"><div class="t-title" dir="auto" data-i18n="loadTrack"></div><div class="t-artist" dir="auto" data-i18n="dropHint"></div></div>
+        <div class="deck-stats"><div class="bpm"><span class="bpm-v">---.-</span><small>BPM</small></div><div class="keyb">--</div></div>
+      </div>
+      <canvas class="overview"></canvas>
+      <div class="deck-body">
+        <div class="pads" dir="auto">
+          <div class="pad-label" data-i18n="hotcues"></div>
+          <div class="hotcues" dir="ltr"><button>1</button><button>2</button><button>3</button><button>4</button></div>
+          <div class="pad-label" data-i18n="loopBeats"></div>
+          <div class="loops" dir="ltr"><button data-b="1">1</button><button data-b="2">2</button><button data-b="4">4</button><button data-b="8">8</button><button data-b="16">16</button><button data-b="0" class="exit" data-i18n="exit"></button></div>
+          <div class="pad-label" data-i18n="beatJump"></div>
+          <div class="jumps" dir="ltr"><button data-j="-4" data-i18n="barBack"></button><button data-j="4" data-i18n="barFwd"></button></div>
+        </div>
+        <div class="jog-wrap">
+          <canvas class="jog"></canvas>
+          <div class="times"><span class="t-el">00:00.0</span><span class="t-rem">-00:00.0</span></div>
+        </div>
+        <div class="pitch-col">
+          <div class="pitch-val">0.0%</div>
+          <div class="vslider pitch" data-role="pitch"><div class="track"></div><div class="handle"></div><div class="zero"></div></div>
+          <button class="mini range">±8</button>
+        </div>
+      </div>
+      <div class="transport">
+        <div class="analysis-state" dir="auto"></div>
+        <button class="tp sync">SYNC</button>
+        <button class="tp play">▶ ❚❚</button>
+        <button class="tp cue">CUE</button>
+      </div>
+    </div>
+  </main>
+
+  <section id="browser">
+    <aside id="sources">
+      <div class="src-title" data-i18n="sources"></div>
+      <button class="src" id="srcFolder" data-i18n="openFolder"></button>
+      <button class="src" id="srcFiles" data-i18n="addFiles"></button>
+      <input type="file" id="inFiles" multiple accept="audio/*,.mp3,.wav,.flac,.ogg,.m4a,.aac,.opus" hidden>
+      <input type="file" id="inFolder" webkitdirectory multiple hidden>
+      <div class="src-sep"></div>
+      <div class="src-item active" data-view="library"><b data-i18n="library"></b> <span id="libCount">0</span></div>
+      <div class="src-item" data-view="automix"><b data-i18n="automixList"></b> <span id="amCount">0</span></div>
+      <div class="src-sep"></div>
+      <label class="chk"><input type="checkbox" id="automixOn"> <span data-i18n="automixOn"></span></label>
+      <div class="src-folder" id="folderName" dir="auto"></div>
+    </aside>
+    <div id="listWrap">
+      <div class="list-tools">
+        <input id="search" data-i18n-ph="search" dir="auto">
+        <button id="btnAnalyzeAll" data-i18n="analyzeAll"></button>
+        <button id="btnToA" data-i18n="loadA"></button>
+        <button id="btnToB" data-i18n="loadB"></button>
+        <button id="btnToAM" data-i18n="addAM"></button>
+        <button id="btnClearAM" class="am-only" data-i18n="clearList"></button>
+      </div>
+      <div class="list-scroll">
+        <table id="list">
+          <thead><tr><th class="c-n" data-sort="n">#</th><th data-sort="title" data-i18n="colTitle"></th><th data-sort="artist" data-i18n="colArtist"></th><th class="c-bpm" data-sort="bpm" data-i18n="colBpm"></th><th class="c-key" data-sort="key" data-i18n="colKey"></th><th class="c-len" data-sort="len" data-i18n="colLen"></th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <div id="emptyHint" data-i18n="emptyHint"></div>
+      </div>
+    </div>
+    <aside id="aiPanel">
+      <div class="ai-head"><span data-i18n="aiEngine"></span><span class="ai-dot"></span></div>
+      <div class="ai-opts">
+        <label><span data-i18n="technique"></span>
+          <select id="aiStyle">
+            <option value="auto" data-i18n="stAuto"></option>
+            <option value="bassswap" data-i18n="stBassswap"></option>
+            <option value="blend" data-i18n="stBlend"></option>
+            <option value="filter" data-i18n="stFilter"></option>
+            <option value="echo" data-i18n="stEcho"></option>
+            <option value="cut" data-i18n="stCut"></option>
+          </select></label>
+        <label><span data-i18n="length"></span>
+          <select id="aiBars"><option value="auto" data-i18n="barsAuto"></option><option>4</option><option>8</option><option>16</option><option>32</option></select></label>
+        <label><span data-i18n="tempoAfter"></span>
+          <select id="aiTempo"><option value="return" data-i18n="tempoReturn"></option><option value="keep" data-i18n="tempoKeep"></option></select></label>
+      </div>
+      <div class="ai-compat" id="aiCompat" dir="ltr"></div>
+      <div class="ai-progress"><div id="aiBar"></div><span id="aiCountdown" dir="auto"></span></div>
+      <div class="ai-actions"><button id="aiSkip" data-i18n="skip"></button><button id="aiCancel" data-i18n="cancel"></button></div>
+      <ol id="aiLog" dir="auto"></ol>
+    </aside>
+  </section>
+</div>
+
+<div id="toast" dir="auto"></div>
+<div id="modal" class="hidden"><div class="modal-box"><div class="modal-body" dir="auto"></div><button class="modal-close" data-i18n="ok"></button></div></div>
+
+<script src="js/i18n.js"></script>
+<script src="js/analyzer.js"></script>
+<script src="js/id3.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/automix.js"></script>
+<script src="js/widgets.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -1,210 +1,210 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="he" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>AI DJ Studio — Local Neural Remix & Mashup Console</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css" />
-  <script src="https://unpkg.com/wavesurfer.js@7/dist/wavesurfer.min.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' data: blob:; media-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<title>AI DJ Studio</title>
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="bg-grid"></div>
-  <div class="bg-glow bg-glow-cyan"></div>
-  <div class="bg-glow bg-glow-purple"></div>
-
-  <header class="studio-header">
-    <div class="brand">
-      <div class="brand-orb">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="12" cy="12" r="9" />
-          <circle cx="12" cy="12" r="3" />
-          <path d="M12 3v3M12 18v3M3 12h3M18 12h3" />
-        </svg>
-      </div>
-      <div>
-        <h1>AI DJ Studio</h1>
-        <span class="subtitle">100% Local DSP &amp; Stem Mashup Engine</span>
-      </div>
-      <span id="version-badge" class="badge badge-mono">v1.0.0</span>
+<div id="app">
+  <header id="top">
+    <div class="logo" dir="ltr"><span class="logo-disc"></span>AI DJ<b>STUDIO</b><span class="ai-badge">AI</span><span class="logo-sub" data-i18n="appSub"></span></div>
+    <div class="top-mid">
+      <div class="clock" id="clock">00:00</div>
+      <div class="master-vu" dir="ltr"><div class="vu-h" id="vuML"><i></i></div><div class="vu-h" id="vuMR"><i></i></div></div>
     </div>
-
-    <div class="header-actions">
-      <div id="engine-pill" class="status-pill">
-        <span class="dot"></span>
-        <span id="engine-status-text">Initializing Engine...</span>
-      </div>
-      <button id="btn-lan-qr" class="btn btn-glass" title="Open on Phone over Wi-Fi">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-          <rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" />
-          <rect x="3" y="14" width="7" height="7" /><path d="M14 14h3v3h-3zM19 19h2v2h-2zM14 20h3M20 14v3" />
-        </svg>
-        <span>Mobile QR</span>
-      </button>
-      <button id="btn-check-update" class="btn btn-outline-cyan">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-          <path d="M3 3v5h5" /><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
-          <path d="M16 16h5v5" />
-        </svg>
-        <span>Check for Updates</span>
-      </button>
+    <div class="top-right">
+      <a id="updateBanner" class="update hidden" href="#"></a>
+      <button class="tbtn" id="btnRec" data-i18n="rec" data-i18n-title="recTitle"></button>
+      <button class="tbtn" id="btnExport" data-i18n="export" data-i18n-title="exportTitle"></button>
+      <button class="tbtn" id="btnLang" data-i18n="lang" data-i18n-title="langTitle"></button>
+      <button class="tbtn" id="btnHelp">?</button>
     </div>
   </header>
 
-  <main class="studio-layout">
-    <!-- Left Column: Track Upload & Analyzed Decks -->
-    <section class="panel glass-card">
-      <div class="panel-header">
-        <div>
-          <h2>1. Track Crate</h2>
-          <p class="panel-desc">Upload 1 to 10 audio files (MP3, WAV, FLAC, OGG) for local BPM, Camelot key &amp; energy analysis.</p>
+  <section id="rhythm" dir="ltr"><canvas id="rhythmCanvas"></canvas></section>
+
+  <main id="decks" dir="ltr">
+    <!-- DECK A -->
+    <div class="deck" id="deckA" data-deck="A">
+      <div class="deck-head">
+        <div class="deck-letter">A</div>
+        <div class="deck-title" dir="auto"><div class="t-title" dir="auto" data-i18n="loadTrack"></div><div class="t-artist" dir="auto" data-i18n="dropHint"></div></div>
+        <div class="deck-stats"><div class="bpm"><span class="bpm-v">---.-</span><small>BPM</small></div><div class="keyb">--</div></div>
+      </div>
+      <canvas class="overview"></canvas>
+      <div class="deck-body">
+        <div class="pitch-col">
+          <div class="pitch-val">0.0%</div>
+          <div class="vslider pitch" data-role="pitch"><div class="track"></div><div class="handle"></div><div class="zero"></div></div>
+          <button class="mini range">±8</button>
         </div>
-        <span id="track-counter" class="badge badge-purple">0 / 10 Tracks</span>
-      </div>
-
-      <div id="dropzone" class="dropzone" tabindex="0">
-        <input id="file-input" type="file" accept=".mp3,.wav,.flac,.ogg" multiple hidden />
-        <div class="dropzone-icon">
-          <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.8">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-            <polyline points="17 8 12 3 7 8" />
-            <line x1="12" y1="3" x2="12" y2="15" />
-          </svg>
+        <div class="jog-wrap">
+          <canvas class="jog"></canvas>
+          <div class="times"><span class="t-el">00:00.0</span><span class="t-rem">-00:00.0</span></div>
         </div>
-        <p class="dropzone-title">Drop audio tracks here or <span class="link-cyan">browse files</span></p>
-        <p class="dropzone-hint">100% offline processing — audio never leaves your machine</p>
-      </div>
-
-      <div class="yt-import-bar">
-        <input id="yt-url-input" type="url" placeholder="Paste YouTube URL (e.g. https://www.youtube.com/watch?v=...)" />
-        <button id="btn-yt-import" type="button" class="btn btn-outline-purple btn-sm">Import YouTube</button>
-      </div>
-
-      <div id="upload-loader" class="inline-loader hidden">
-        <span class="spinner"></span>
-        <span id="upload-loader-text">Analyzing BPM, Camelot Key &amp; Beatgrid...</span>
-      </div>
-
-      <div id="track-list" class="track-list">
-        <div class="empty-state">
-          No tracks loaded yet. Drop 1 track for a solo remix or 2+ tracks for a Camelot-matched mashup.
+        <div class="pads" dir="auto">
+          <div class="pad-label" data-i18n="hotcues"></div>
+          <div class="hotcues" dir="ltr"><button>1</button><button>2</button><button>3</button><button>4</button></div>
+          <div class="pad-label" data-i18n="loopBeats"></div>
+          <div class="loops" dir="ltr"><button data-b="1">1</button><button data-b="2">2</button><button data-b="4">4</button><button data-b="8">8</button><button data-b="16">16</button><button data-b="0" class="exit" data-i18n="exit"></button></div>
+          <div class="pad-label" data-i18n="beatJump"></div>
+          <div class="jumps" dir="ltr"><button data-j="-4" data-i18n="barBack"></button><button data-j="4" data-i18n="barFwd"></button></div>
         </div>
       </div>
-    </section>
+      <div class="transport">
+        <button class="tp cue">CUE</button>
+        <button class="tp play">▶ ❚❚</button>
+        <button class="tp sync">SYNC</button>
+        <div class="analysis-state" dir="auto"></div>
+      </div>
+    </div>
 
-    <!-- Right Column: DJ Style Presets, Progress Console & Waveform Player -->
-    <div class="right-stack">
-      <section class="panel glass-card">
-        <div class="panel-header">
-          <div>
-            <h2>2. DJ Style &amp; Stem Engine</h2>
-            <p class="panel-desc">Select a transformation preset. Multiple tracks auto-sync tempo &amp; Camelot key.</p>
-          </div>
-          <label class="toggle-chip" title="Use Demucs neural network when installed, or fast DSP spectral separation">
-            <input id="toggle-demucs" type="checkbox" checked />
-            <span>AI Stems (Demucs)</span>
-          </label>
+    <!-- MIXER -->
+    <div id="mixer">
+      <div class="mix-strips">
+        <div class="strip" data-ch="A">
+          <div class="knob" data-ctl="gain" data-min="0" data-max="2" data-def="1" data-i18n-label="gain"></div>
+          <div class="knob" data-ctl="eqHigh" data-min="0" data-max="1" data-def="0.5" data-i18n-label="high"></div>
+          <div class="knob" data-ctl="eqMid" data-min="0" data-max="1" data-def="0.5" data-i18n-label="mid"></div>
+          <div class="knob" data-ctl="eqLow" data-min="0" data-max="1" data-def="0.5" data-i18n-label="low"></div>
+          <div class="knob filt" data-ctl="filter" data-min="-1" data-max="1" data-def="0" data-i18n-label="filter"></div>
+          <div class="knob" data-ctl="echo" data-min="0" data-max="1" data-def="0" data-i18n-label="echo"></div>
         </div>
-
-        <div id="preset-grid" class="preset-grid"></div>
-
-        <div class="action-bar">
-          <button id="btn-generate" class="btn btn-primary-neon" disabled>
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2">
-              <polygon points="5 3 19 12 5 21 5 3" />
-            </svg>
-            <span>Generate AI Remix</span>
+        <div class="center-col">
+          <div class="knob master" data-ctl="master" data-min="0" data-max="1.2" data-def="0.9" data-i18n-label="master"></div>
+          <button id="aiMix" class="ai-btn" data-i18n-title="aiMixTitle">
+            <span class="ai-ring"></span><span class="ai-txt" data-i18n="aiMix"></span>
           </button>
+          <select id="aiMode" data-i18n-title="modeTitle" dir="auto">
+            <option value="best" data-i18n="modeBest"></option>
+            <option value="now" data-i18n="modeNow"></option>
+          </select>
+          <div id="aiStatus" class="ai-status" dir="auto" data-i18n="ready"></div>
         </div>
-      </section>
+        <div class="strip" data-ch="B">
+          <div class="knob" data-ctl="gain" data-min="0" data-max="2" data-def="1" data-i18n-label="gain"></div>
+          <div class="knob" data-ctl="eqHigh" data-min="0" data-max="1" data-def="0.5" data-i18n-label="high"></div>
+          <div class="knob" data-ctl="eqMid" data-min="0" data-max="1" data-def="0.5" data-i18n-label="mid"></div>
+          <div class="knob" data-ctl="eqLow" data-min="0" data-max="1" data-def="0.5" data-i18n-label="low"></div>
+          <div class="knob filt" data-ctl="filter" data-min="-1" data-max="1" data-def="0" data-i18n-label="filter"></div>
+          <div class="knob" data-ctl="echo" data-min="0" data-max="1" data-def="0" data-i18n-label="echo"></div>
+        </div>
+      </div>
+      <div class="faders">
+        <div class="fader-wrap" data-ch="A"><div class="vu-v"><i></i></div><div class="vslider vol" data-ch="A"><div class="track"></div><div class="handle"></div></div></div>
+        <div class="xf-wrap">
+          <div class="hslider xfader" id="xfader"><div class="track"></div><div class="handle"></div></div>
+          <div class="xf-labels"><span>A</span><span data-i18n="crossfader"></span><span>B</span></div>
+        </div>
+        <div class="fader-wrap" data-ch="B"><div class="vslider vol" data-ch="B"><div class="track"></div><div class="handle"></div></div><div class="vu-v"><i></i></div></div>
+      </div>
+    </div>
 
-      <!-- Real-Time Progress Console -->
-      <section id="console-panel" class="panel glass-card">
-        <div class="panel-header compact">
-          <h2>3. Live DSP Console</h2>
-          <span id="progress-pct" class="badge badge-mono">IDLE</span>
+    <!-- DECK B -->
+    <div class="deck right" id="deckB" data-deck="B">
+      <div class="deck-head">
+        <div class="deck-letter">B</div>
+        <div class="deck-title" dir="auto"><div class="t-title" dir="auto" data-i18n="loadTrack"></div><div class="t-artist" dir="auto" data-i18n="dropHint"></div></div>
+        <div class="deck-stats"><div class="bpm"><span class="bpm-v">---.-</span><small>BPM</small></div><div class="keyb">--</div></div>
+      </div>
+      <canvas class="overview"></canvas>
+      <div class="deck-body">
+        <div class="pads" dir="auto">
+          <div class="pad-label" data-i18n="hotcues"></div>
+          <div class="hotcues" dir="ltr"><button>1</button><button>2</button><button>3</button><button>4</button></div>
+          <div class="pad-label" data-i18n="loopBeats"></div>
+          <div class="loops" dir="ltr"><button data-b="1">1</button><button data-b="2">2</button><button data-b="4">4</button><button data-b="8">8</button><button data-b="16">16</button><button data-b="0" class="exit" data-i18n="exit"></button></div>
+          <div class="pad-label" data-i18n="beatJump"></div>
+          <div class="jumps" dir="ltr"><button data-j="-4" data-i18n="barBack"></button><button data-j="4" data-i18n="barFwd"></button></div>
         </div>
-        <div class="progress-track">
-          <div id="progress-fill" class="progress-fill" style="width: 0%"></div>
+        <div class="jog-wrap">
+          <canvas class="jog"></canvas>
+          <div class="times"><span class="t-el">00:00.0</span><span class="t-rem">-00:00.0</span></div>
         </div>
-        <div id="console-log" class="console-log">
-          <div class="log-line muted">Waiting for tracks and style selection...</div>
+        <div class="pitch-col">
+          <div class="pitch-val">0.0%</div>
+          <div class="vslider pitch" data-role="pitch"><div class="track"></div><div class="handle"></div><div class="zero"></div></div>
+          <button class="mini range">±8</button>
         </div>
-      </section>
-
-      <!-- Interactive WaveSurfer Player & A/B Comparison -->
-      <section id="player-panel" class="panel glass-card player-disabled">
-        <div class="panel-header compact">
-          <div>
-            <h2>4. Master Deck &amp; A/B Compare</h2>
-            <p id="player-meta" class="panel-desc">Generate a remix to unlock waveform playback &amp; WAV/MP3 export.</p>
-          </div>
-          <div class="ab-switch" role="group" aria-label="A/B Comparison">
-            <button id="btn-ab-remix" class="ab-btn active" disabled>B: AI Remix</button>
-            <button id="btn-ab-orig" class="ab-btn" disabled>A: Original</button>
-          </div>
-        </div>
-
-        <div id="waveform" class="waveform-box"></div>
-
-        <div class="player-controls">
-          <div class="transport-btns">
-            <button id="btn-play" class="btn btn-circle" disabled aria-label="Play or Pause">
-              <svg id="icon-play" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
-                <polygon points="6 4 20 12 6 20 6 4" />
-              </svg>
-              <svg id="icon-pause" class="hidden" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
-                <rect x="6" y="4" width="4" height="16" /><rect x="14" y="4" width="4" height="16" />
-              </svg>
-            </button>
-            <button id="btn-stop" class="btn btn-glass btn-sm" disabled>Stop</button>
-            <span id="time-display" class="timecode">00:00 / 00:00</span>
-          </div>
-
-          <div class="download-btns">
-            <a id="dl-wav" class="btn btn-outline-cyan btn-sm disabled" download>Download WAV</a>
-            <a id="dl-mp3" class="btn btn-outline-purple btn-sm disabled" download>Download MP3 (320k)</a>
-          </div>
-        </div>
-      </section>
+      </div>
+      <div class="transport">
+        <div class="analysis-state" dir="auto"></div>
+        <button class="tp sync">SYNC</button>
+        <button class="tp play">▶ ❚❚</button>
+        <button class="tp cue">CUE</button>
+      </div>
     </div>
   </main>
 
-  <!-- Mobile LAN QR Modal -->
-  <div id="modal-qr" class="modal-backdrop hidden">
-    <div class="modal-card glass-card">
-      <div class="modal-header">
-        <h3>Open Studio on Mobile (Local Wi-Fi)</h3>
-        <button class="modal-close" data-close="modal-qr">&times;</button>
+  <section id="browser">
+    <aside id="sources">
+      <div class="src-title" data-i18n="sources"></div>
+      <button class="src" id="srcFolder" data-i18n="openFolder"></button>
+      <button class="src" id="srcFiles" data-i18n="addFiles"></button>
+      <input type="file" id="inFiles" multiple accept="audio/*,.mp3,.wav,.flac,.ogg,.m4a,.aac,.opus" hidden>
+      <input type="file" id="inFolder" webkitdirectory multiple hidden>
+      <div class="src-sep"></div>
+      <div class="src-item active" data-view="library"><b data-i18n="library"></b> <span id="libCount">0</span></div>
+      <div class="src-item" data-view="automix"><b data-i18n="automixList"></b> <span id="amCount">0</span></div>
+      <div class="src-sep"></div>
+      <label class="chk"><input type="checkbox" id="automixOn"> <span data-i18n="automixOn"></span></label>
+      <div class="src-folder" id="folderName" dir="auto"></div>
+    </aside>
+    <div id="listWrap">
+      <div class="list-tools">
+        <input id="search" data-i18n-ph="search" dir="auto">
+        <button id="btnAnalyzeAll" data-i18n="analyzeAll"></button>
+        <button id="btnToA" data-i18n="loadA"></button>
+        <button id="btnToB" data-i18n="loadB"></button>
+        <button id="btnToAM" data-i18n="addAM"></button>
+        <button id="btnClearAM" class="am-only" data-i18n="clearList"></button>
       </div>
-      <div class="modal-body qr-body">
-        <img id="qr-img" src="" alt="LAN QR Code" class="qr-image" />
-        <p class="panel-desc">Scan with your phone camera on the same Wi-Fi network to control AI DJ Studio remotely.</p>
-        <div class="copy-row">
-          <input id="lan-url-input" type="text" readonly value="http://127.0.0.1:8765" />
-          <button id="btn-copy-lan" class="btn btn-outline-cyan btn-sm">Copy</button>
-        </div>
+      <div class="list-scroll">
+        <table id="list">
+          <thead><tr><th class="c-n" data-sort="n">#</th><th data-sort="title" data-i18n="colTitle"></th><th data-sort="artist" data-i18n="colArtist"></th><th class="c-bpm" data-sort="bpm" data-i18n="colBpm"></th><th class="c-key" data-sort="key" data-i18n="colKey"></th><th class="c-len" data-sort="len" data-i18n="colLen"></th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <div id="emptyHint" data-i18n="emptyHint"></div>
       </div>
     </div>
-  </div>
-
-  <!-- Auto-Update Modal -->
-  <div id="modal-update" class="modal-backdrop hidden">
-    <div class="modal-card glass-card">
-      <div class="modal-header">
-        <h3>System Update</h3>
-        <button class="modal-close" data-close="modal-update">&times;</button>
+    <aside id="aiPanel">
+      <div class="ai-head"><span data-i18n="aiEngine"></span><span class="ai-dot"></span></div>
+      <div class="ai-opts">
+        <label><span data-i18n="technique"></span>
+          <select id="aiStyle">
+            <option value="auto" data-i18n="stAuto"></option>
+            <option value="bassswap" data-i18n="stBassswap"></option>
+            <option value="blend" data-i18n="stBlend"></option>
+            <option value="filter" data-i18n="stFilter"></option>
+            <option value="echo" data-i18n="stEcho"></option>
+            <option value="cut" data-i18n="stCut"></option>
+          </select></label>
+        <label><span data-i18n="length"></span>
+          <select id="aiBars"><option value="auto" data-i18n="barsAuto"></option><option>4</option><option>8</option><option>16</option><option>32</option></select></label>
+        <label><span data-i18n="tempoAfter"></span>
+          <select id="aiTempo"><option value="return" data-i18n="tempoReturn"></option><option value="keep" data-i18n="tempoKeep"></option></select></label>
       </div>
-      <div id="update-body" class="modal-body">
-        <p class="panel-desc">Checking GitHub Releases...</p>
-      </div>
-    </div>
-  </div>
+      <div class="ai-compat" id="aiCompat" dir="ltr"></div>
+      <div class="ai-progress"><div id="aiBar"></div><span id="aiCountdown" dir="auto"></span></div>
+      <div class="ai-actions"><button id="aiSkip" data-i18n="skip"></button><button id="aiCancel" data-i18n="cancel"></button></div>
+      <ol id="aiLog" dir="auto"></ol>
+    </aside>
+  </section>
+</div>
 
-  <script src="./web_dsp.js"></script>
-  <script src="./app.js"></script>
+<div id="toast" dir="auto"></div>
+<div id="modal" class="hidden"><div class="modal-box"><div class="modal-body" dir="auto"></div><button class="modal-close" data-i18n="ok"></button></div></div>
+
+<script src="js/i18n.js"></script>
+<script src="js/analyzer.js"></script>
+<script src="js/id3.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/automix.js"></script>
+<script src="js/widgets.js"></script>
+<script src="js/app.js"></script>
 </body>
 </html>

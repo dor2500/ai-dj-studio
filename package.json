@@ -1,0 +1,70 @@
+{
+  "name": "ai-dj-studio",
+  "productName": "AI DJ Studio",
+  "version": "2.0.0",
+  "description": "AI DJ Studio - Hebrew two-deck DJ software with an AI automix engine",
+  "main": "main.js",
+  "author": "dor2500",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "selftest": "electron . --selftest",
+    "test": "node tools/test-analyzer.js",
+    "dist": "electron-builder --win nsis --x64",
+    "build:web": "node -e \"require('fs').cpSync('renderer','docs',{recursive:true})\""
+  },
+  "build": {
+    "appId": "com.dor2500.ai-dj-studio",
+    "productName": "AI DJ Studio",
+    "artifactName": "AI-DJ-Studio-Setup-${version}.${ext}",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "AI DJ Studio",
+      "installerLanguages": [
+        "he_IL",
+        "en_US"
+      ],
+      "multiLanguageInstaller": true
+    },
+    "fileAssociations": [
+      {
+        "ext": [
+          "mp3",
+          "wav",
+          "flac",
+          "ogg",
+          "m4a"
+        ],
+        "name": "Audio",
+        "role": "Viewer"
+      }
+    ],
+    "publish": null
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
+  },
+  "allowScripts": {
+    "electron@45.6.1": true
+  },
+  "repository": "github:dor2500/ai-dj-studio"
+}

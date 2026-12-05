@@ -1,71 +1,84 @@
 <div align="center">
 
-![AI DJ Studio Banner](assets/banner.jpg)
+# AI DJ Studio 2
 
-# AI DJ Studio
+**תוכנת די-ג׳יי בעברית עם מנוע מיקס AI — שמים שני שירים, וה-AI עושה את המעבר ביניהם**
 
-**100% Local AI DJ Remix & Mashup Studio — Runs Anywhere in Browser or Locally on Windows**
+**Hebrew two-deck DJ software with an AI automix engine — load two songs and the AI mixes them**
 
-[![Launch Live Web Studio](https://img.shields.io/badge/Launch%20Web%20Studio-dor2500.github.io%2Fai--dj--studio-00f0ff?style=for-the-badge&logo=githubpages&logoColor=0d0f14)](https://dor2500.github.io/ai-dj-studio/)
-[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-a855f7?style=for-the-badge&logo=python&logoColor=white)](backend/requirements.txt)
-[![100% Offline](https://img.shields.io/badge/100%25%20Local-Zero%20Cloud%20APIs-10b981?style=for-the-badge)](#features)
+[![Download](https://img.shields.io/github/v/release/dor2500/ai-dj-studio?label=%D7%94%D7%95%D7%A8%D7%93%D7%94%20%2F%20Download&style=for-the-badge&color=b07bff)](https://github.com/dor2500/ai-dj-studio/releases/latest)
+[![Web version](https://img.shields.io/badge/Web-dor2500.github.io%2Fai--dj--studio-2bc4ff?style=for-the-badge)](https://dor2500.github.io/ai-dj-studio/)
+[![100% local](https://img.shields.io/badge/100%25-local%20%2F%20offline-3ddc84?style=for-the-badge)](#)
 
-### [Open Live Web App: https://dor2500.github.io/ai-dj-studio/](https://dor2500.github.io/ai-dj-studio/)
+![AI DJ Studio](assets/screenshot-he.png)
 
 </div>
 
----
+## עברית
 
-## Interface Preview
+### מה יש בתוכנה
+- **שני דקים + מיקסר** בסגנון תוכנות DJ קלאסיות: ג׳וג וילים, פיץ׳, SYNC, נקודות קיו, לופים, קפיצת תיבות, EQ שלושה ערוצים עם פילטר והד, פיידרים, קרוספיידר ומדי עוצמה.
+- **חלון קצב** עם גלי קול צבעוניים של שני השירים, גריד פעימות ומד פאזה שמראה אם הפעימות מסונכרנות.
+- **מיקס AI** — ה-AI מנתח כל שיר: BPM, פעימות ותחילת כל תיבה, פראזות, אנרגיה, פתיח וסיום, וסולם מוזיקלי (גלגל קמלוט). אחר כך הוא:
+  - בוחר את נקודת היציאה מהשיר הראשון (בסיום שלו, מיושר לפראזה),
+  - מכניס את השיר השני כך שהדרופ שלו ינחת בדיוק כשהראשון יוצא,
+  - מתאים טמפו ונועל את הפעימות,
+  - בוחר טכניקה מתוך חמש: בלנד עם החלפת בס, בלנד EQ רך, סוויפ פילטר, הד החוצה + דרופ, חיתוך מהיר,
+  - ומסביר בעברית למה הוא בחר כך.
+- **אוטומיקס** — ה-AI מנגן רשימה שלמה ומערבב כל שיר לבא אחריו.
+- **ייצוא מיקס** לקובץ WAV (מיקס של 6 דקות נוצר בכ-4 שניות), **הקלטה** של מה שמנגנים.
+- **קריאת תגיות MP3** כולל עברית (UTF-16, UTF-8 ו-Windows-1255 של קבצים ישנים).
+- ממשק **עברית / אנגלית** (כפתור EN בפינה), קיצורי מקלדת שעובדים גם כשהמקלדת בעברית, בדיקת עדכונים אוטומטית מול GitHub.
+- הכל רץ מקומית — בלי אינטרנט ובלי מפתח API.
 
-| Desktop Studio (`1440x900`) | Mobile Remote (`390x844`) |
-| :---: | :---: |
-| ![Desktop Preview](assets/preview-desktop.png) | ![Mobile Preview](assets/preview-mobile.png) |
+### התקנה
+הורידו את `AI-DJ-Studio-Setup-2.0.0.exe` מ-[Releases](https://github.com/dor2500/ai-dj-studio/releases/latest) והריצו. הקובץ לא חתום דיגיטלית, לכן Windows SmartScreen יציג אזהרה: **מידע נוסף ← הפעל בכל זאת**.
 
----
+אפשר גם בלי התקנה: [גרסת הדפדפן](https://dor2500.github.io/ai-dj-studio/) (Chrome / Edge).
 
-## Features
+### שימוש מהיר
+1. גררו שיר לדק A ושיר לדק B (או **פתח תיקייה** ולחיצה כפולה על שיר).
+2. לחצו **מיקס AI** (או רווח).
+3. רוצים לשמוע את המעבר מיד? **⏩ דלג למיקס**.
 
-- **Works Anywhere (Browser DSP Mode):** Open [https://dor2500.github.io/ai-dj-studio/](https://dor2500.github.io/ai-dj-studio/) from any computer or phone. Uses 100% client-side **Web Audio API DSP** (`frontend/web_dsp.js`) to analyze BPM/energy, apply DJ presets, preview waveforms, and export mastered **WAV** files with zero backend required.
-- **Full Desktop Studio Mode (Python + Demucs + YouTube):** Run locally on Windows for neural **Demucs (`htdemucs`)** 4-stem separation (*Vocals, Drums, Bass, Other*), **Camelot Wheel** harmonic key-matching, **YouTube URL import** (`yt-dlp` + `ffmpeg`), **320kbps MP3** export, and **Mobile LAN QR** remote control.
-- **Multi-Track Crate (1–10 Tracks):** Upload MP3, WAV, FLAC, or OGG files simultaneously.
-- **6 Curated DJ Style Presets:**
-  - **Club / House Remix** (`127 BPM`, 4/4 kick reinforcement, filter sweeps & drop risers)
-  - **Drum & Bass / Jungle Flip** (`172 BPM`, pitch-preserved stretch, breakbeat overlay & sub-bass boost)
-  - **Lo-Fi / Chillhop Remix** (`80 BPM`, slowdown, vinyl crackle, warm low-pass EQ & stereo reverb)
-  - **Festival Mashup (Auto-DJ)** (`128 BPM`, Camelot key-matched pitch shifting, beat-synced stem swapping & crossfades)
-  - **Hard Techno / Rave Edit** (`142 BPM`, saturation, compression & 16th-note snare rolls)
-  - **Slap House / Deep Remix** (`124 BPM`, bouncy offbeat bassline synthesis & sidechain pumping)
-- **Master Deck & A/B Compare:** Interactive `wavesurfer.js` waveform player with instant A/B toggle (**Original** vs. **AI Remix**).
-- **GitHub Auto-Updater:** In-app **Check for Updates** button queries GitHub Releases and launches the silent Windows installer automatically.
+| מקש | פעולה |
+|---|---|
+| Q / P | נגן A / B |
+| A / L | קיו A / B |
+| Z / M | סנכרון A / B |
+| רווח | מיקס AI |
+| Esc | ביטול המיקס |
+| ← / → | קרוספיידר |
 
----
+## English
 
-## Quick Start (Local Desktop & YouTube Mode)
+Two decks, a full mixer, colored scrolling waveforms and an **AI MIX** button. The AI analyzes tempo, beat grid, downbeats, phrases, energy and musical key, picks the mix-out and mix-in points, beat-matches, chooses one of five transition techniques and explains its decision. Automix plays a whole list; Export renders the mix to WAV. Hebrew is the default language; press **EN** for English.
 
+![English UI](assets/screenshot-en.png)
+
+### Build from source
 ```powershell
-cd backend
-pip install -r requirements.txt
-cd ..
-python desktop/launcher.py
+npm install
+npm start            # run the app
+npm test             # analyzer tests (generate tracks first: node tools/gen-test-tracks.js)
+npm run selftest     # in-app end-to-end test: live AI mix + export, writes test-out/
+npm run dist         # build dist/AI-DJ-Studio-Setup-x.y.z.exe
 ```
 
-Or run the web server directly:
+### Project layout
+| Path | What |
+|---|---|
+| `main.js`, `preload.js` | Electron shell (file access, save dialogs, self-test hooks) |
+| `renderer/js/analyzer.js` | BPM, beat/downbeat, bars, intro/outro, key, loudness, waveform data |
+| `renderer/js/engine.js` | Web Audio engine: decks, mixer channels, sample-accurate automation |
+| `renderer/js/automix.js` | AI transition planner and offline mix renderer |
+| `renderer/js/app.js` | UI, library, automix, export, recording |
+| `renderer/js/i18n.js` | Hebrew / English strings |
+| `docs/` | Web version served on GitHub Pages (copy of `renderer/`) |
 
-```powershell
-uvicorn backend.main:app --host 0.0.0.0 --port 8765
-```
+### Limits
+- No key lock: changing tempo also changes pitch, like a turntable.
+- No separate headphone (cue) output.
+- Tuned for music with a steady beat (house, techno, pop, mizrahi with a beat). For songs where the beat is unclear the AI falls back to a short echo transition.
 
-Then open `http://127.0.0.1:8765` in your browser, or click **Mobile QR** to scan and control from your phone over local Wi-Fi.
-
----
-
-## Building the Windows Installer (`Setup.exe`)
-
-Run the one-click build script on Windows:
-
-```bat
-build_all.bat
-```
-
-This bundles the FastAPI backend, frontend UI, `pywebview` desktop shell, and `ffmpeg.exe` via PyInstaller (`desktop/build.spec`) and compiles `AI-DJ-Studio-Setup.exe` via Inno Setup (`desktop/installer.iss`).
+Version 1 (Python + Demucs stem mashups) is kept on the [`legacy-v1`](https://github.com/dor2500/ai-dj-studio/tree/legacy-v1) branch.
