@@ -82,3 +82,7 @@ npm run dist         # build dist/AI-DJ-Studio-Setup-x.y.z.exe
 - Tuned for music with a steady beat (house, techno, pop, mizrahi with a beat). For songs where the beat is unclear the AI falls back to a short echo transition.
 
 Version 1 (Python + Demucs stem mashups) is kept on the [`legacy-v1`](https://github.com/dor2500/ai-dj-studio/tree/legacy-v1) branch.
+
+## תנאי שימוש ופרטיות | Terms and Privacy
+
+[תנאי שימוש | Terms of Use](TERMS.md) · [מדיניות פרטיות | Privacy Policy](PRIVACY.md) · [רישיון | License](LICENSE)
